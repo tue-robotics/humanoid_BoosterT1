@@ -5,9 +5,6 @@ doc:
 ---
 # Use the training PC (draft)
 
-> [!warning] Review needed
-> This page has not been reviewed by the team yet.
-
 The lab has one shared training PC (RTX 5090, 32 GB GPU memory). Everyone logs in as the same user. Trainings go through a queue, `tq`, that runs one job at a time.
 
 ## Connect

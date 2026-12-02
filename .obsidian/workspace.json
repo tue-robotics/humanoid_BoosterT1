@@ -11,10 +11,14 @@
             "id": "789a095ab708ef56",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
+              "type": "markdown",
+              "state": {
+                "file": "docs/explanation/system-architecture.md",
+                "mode": "source",
+                "source": false
+              },
               "icon": "lucide-file",
-              "title": "New tab"
+              "title": "system-architecture"
             }
           }
         ]
@@ -182,5 +186,38 @@
     }
   },
   "active": "789a095ab708ef56",
-  "lastOpenFiles": []
+  "lastOpenFiles": [
+    "docs/how-to/add_to_cosmo.md",
+    "docs/how-to/attach_gripper_to_T1.md",
+    "docs/how-to/control_with_joystick.md",
+    "docs/reference/hardware-overview.md",
+    "docs/how-to/run_cosmo_simulation.md",
+    "docs/how-to/index.md",
+    "docs/how-to/monitoring_robot.md",
+    "docs/how-to/use_training_pc.md",
+    "docs/reference/software_overview.md",
+    "docs/index.md",
+    "docs/adr/index.md",
+    "docs/explanation/index.md",
+    "docs/reference/rpc_api.md",
+    "docs/reference/ros-interfaces.md",
+    "docs/reference/index.md",
+    "docs/reference/further_documentation.md",
+    "site/search/search_index.json",
+    "site/tutorials/01-getting-started/index.html",
+    "site/tutorials/index.html",
+    "site/reference/software_overview/index.html",
+    "site/reference/rpc_api/index.html",
+    "site/reference/ros-interfaces/index.html",
+    "site/reference/hardware-overview/index.html",
+    "site/reference/further_documentation/index.html",
+    "site/reference/index.html",
+    "site/how-to/use_training_pc/index.html",
+    "site/assets/images/favicon.png",
+    "site/assets/images/tu-athome-logo.png",
+    "site/assets/images/t1-zero-pose-front.png",
+    "site/assets/images/t1-zero-pose-axes.png",
+    "site/assets/images/t1-tu-bt1-01.jpg",
+    "site/assets/images/t1-joint-layout.png"
+  ]
 }

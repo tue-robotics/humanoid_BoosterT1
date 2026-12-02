@@ -5,10 +5,11 @@ doc:
 ---
 # RPC API
 
-The RPC API is how a program gives COSMO high-level commands, such as changing the mode or moving the head. A request carries a number, the `api_id`, and a `body` with the parameters. Values marked (software 1.6.2.2) were not checked on 1.8.0.9.
+The RPC API is how a program gives COSMO high-level commands, such as changing the mode or moving the head and body. A request carries a number, the `api_id`, and a `body` with the parameters.
 
-> [!warning]
-> Calls on this page can move COSMO. Do not publish to the `*ApiTopicReq` topics directly. Keep the joystick in hand, see [[control_with_joystick]].
+### Further Documentation
+- [Booster C++ SDK](https://docs.booster.tech/docs/developer-guide/cpp/sdk-overview/)
+- [Booster Python SDK](https://docs.booster.tech/docs/developer-guide/booster-os-python-sdk/sdk-overview/)
 
 ## How a command reaches the robot
 
@@ -63,11 +64,11 @@ Each request topic `<name>Req` has a response topic `<name>Resp`. The response r
 
 ### Calls used on COSMO
 
-| `api_id` | Name | Body | Result |
-|---|---|---|---|
-| 2000 | `kChangeMode` | `mode` (integer) | Prepare and Damping return status 0. After Prepare, `current_mode` in `/robot_states` is 1. [UNKNOWN] Walking. **Changes robot state** |
-| 2004 | `kRotateHead` | `pitch`, `yaw` | The command "centre" is forwarded and the camera view moves. [UNKNOWN] The direction signs. **Changes robot state** |
-| 2022 | `kGetRobotInfo` | empty | Status 0; the body has `edition`, `model`, `nickname`, `region`, `serial_number` and `version` (software 1.6.2.2) |
+| `api_id` | Name            | Body             | Result                                                                                                                                 |
+| -------- | --------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 2000     | `kChangeMode`   | `mode` (integer) | Prepare and Damping return status 0. After Prepare, `current_mode` in `/robot_states` is 1. [UNKNOWN] Walking. **Changes robot state** |
+| 2004     | `kRotateHead`   | `pitch`, `yaw`   | The command "centre" is forwarded and the camera view moves. [UNKNOWN] The direction signs. **Changes robot state**                    |
+| 2022     | `kGetRobotInfo` | empty            | Status 0; the body has `edition`, `model`, `nickname`, `region`, `serial_number` and `version`                                         |
 
 The body is JSON text. [UNVERIFIED] The body fields come from the Loco API header on the x86 board.
 
@@ -124,4 +125,4 @@ The header is `/opt/booster/python3/site-packages/include/booster/robot/b1/b1_lo
 | Audio | 35 pairs under `/booster/audio/` |
 | Other | `/daemon_locomotion`, `/wifi_connect` and `/zero_pose_set`, each with `Req` and `Resp` |
 
-The full list is in [[ros-interfaces#RPC request and response topics]]. [UNKNOWN] The `api_id` values of the families other than Loco.
+*The full topics list is in [[ros-interfaces#Topics]]. [UNKNOWN] The `api_id` values of the families other than Loco.

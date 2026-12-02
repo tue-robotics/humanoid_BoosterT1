@@ -5,4 +5,5 @@ doc:
 ---
 # Install grippers to COSMO
 
-[Installation Manual (dexhand)](https://booster.feishu.cn/wiki/Peqtwb2Toi6Humkxw41ceHnAnvd)
+## Further documentation
+- [Installation Manual (dexhand)](https://booster.feishu.cn/wiki/Peqtwb2Toi6Humkxw41ceHnAnvd)

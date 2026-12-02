@@ -25,9 +25,7 @@ Both clocks are synchronised and both time zones give the same local time.
 
 `/opt/booster/version.txt` on each board is an install history; the last `Version:` line is the current software.
 
-`/opt/booster/robot_info.txt`, on the x86 board only, has the line `Model Version: 2.3.4`. [INFERENCE] This is the version of the robot model, not of the software. The Orin has `/opt/booster/perception_info.yaml`, which names the camera.
-
-### AI libraries on the Orin
+### Built-in AI libraries on the Jetson
 
 | Library | Version |
 |---|---|
@@ -72,21 +70,19 @@ flowchart LR
   end
 ```
 
-Solid line: observed. Dashed line: inferred, not observed directly (the camera launch file runs under `containerd`; one parent process was not seen).
-
 ### Programs per board
 
-| Program | Board | Detail |
-|---|---|---|
-| `server_motion`, `robot_core`, `device_gateway`, `motion`, `remote_controller`, `rs_message` | x86 | Started by `containerd`, run as root. |
-| `login_daemon`, `containerd_gateway` | x86 | Started by `containerd`, run as root. |
-| `loco_rpc_bridge` | x86 | `rpc_service_node` of the package `booster_rpc_bridge`, started by `rpc_bridge_launch_motion.py`. Runs as root. See [[rpc_api]]. |
-| `joy_node` | x86 | Stock `ros-humble-joy`. `joystick_ros2.service` runs `/opt/booster/BoosterShell/start_joystick.sh` as root. |
-| `battery_daemon`, `server_perception` | Orin | Started by `containerd`, run as root. |
-| `booster_camera`, `audio` | Orin | Started by `containerd`, run as the board's normal user. |
-| `booster_agent_manager` | Orin | Started by `containerd`. Runs the default agent. |
-| RealSense camera node | Orin | Node `/boostercamera/camera`, started through `booster_camera.launch.py`. Built from source in the user's home folder. |
-| `lui`, `rtc_client`, video stream | Orin | Installed, not running. [INFERENCE] The voice and video-stream topics are missing for this reason. |
+| Program                                                                                      | Board | Detail                                                                                                                           |
+| -------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `server_motion`, `robot_core`, `device_gateway`, `motion`, `remote_controller`, `rs_message` | x86   | Started by `containerd`, run as root.                                                                                            |
+| `login_daemon`, `containerd_gateway`                                                         | x86   | Started by `containerd`, run as root.                                                                                            |
+| `loco_rpc_bridge`                                                                            | x86   | `rpc_service_node` of the package `booster_rpc_bridge`, started by `rpc_bridge_launch_motion.py`. Runs as root. See [[rpc_api]]. |
+| `joy_node`                                                                                   | x86   | Stock `ros-humble-joy`. `joystick_ros2.service` runs `/opt/booster/BoosterShell/start_joystick.sh` as root.                      |
+| `battery_daemon`, `server_perception`                                                        | Orin  | Started by `containerd`, run as root.                                                                                            |
+| `booster_camera`, `audio`                                                                    | Orin  | Started by `containerd`, run as the board's normal user.                                                                         |
+| `booster_agent_manager`                                                                      | Orin  | Started by `containerd`. Runs the default agent.                                                                                 |
+| RealSense camera node                                                                        | Orin  | Node `/boostercamera/camera`, started through `booster_camera.launch.py`. Built from source in the user's home folder.           |
+| `lui`, `rtc_client`, video stream                                                            | Orin  | Installed, not running.                                                                                                          |
 
 ### Folders
 
@@ -97,7 +93,7 @@ Solid line: observed. Dashed line: inferred, not observed directly (the camera l
 
 ## ROS 2 environment
 
-The two boards share one ROS 2 graph: each board lists topics whose hardware is on the other board.
+The two boards share one ROS 2 graph, each board lists topics whose hardware is on the other board.
 
 ### Load the Booster message types
 
@@ -111,30 +107,27 @@ source /opt/booster/BoosterAgent/install/setup.bash
 source /opt/booster/BoosterRos2Interface/install/setup.bash
 ```
 
-Types that still have no definition are listed in [[ros-interfaces#Message packages]].
+Types that still have no definition are listed in [[ros-interfaces#Message types]].
 
 ### Fast DDS profile
 
 The login shells on both boards use `/opt/booster/BoosterRos2/fastdds_profile.xml`. The file is identical on both boards.
 
-| Item | Value |
-|---|---|
-| UDP | only on `127.0.0.1`, `192.168.10.101` and `192.168.10.102` |
-| Shared memory (SHM) | on, inside one board |
-| `useBuiltinTransports` | `false` |
-| `data_sharing` | AUTOMATIC |
-| `ROS_DOMAIN_ID` | not set (default 0) |
-| `ROS_LOCALHOST_ONLY` | 0 |
+| Item                   | Value                                                      |
+| ---------------------- | ---------------------------------------------------------- |
+| UDP                    | only on `127.0.0.1`, `192.168.10.101` and `192.168.10.102` |
+| Shared memory (SHM)    | on, inside one board                                       |
+| `useBuiltinTransports` | `false`                                                    |
+| `data_sharing`         | AUTOMATIC                                                  |
+| `ROS_DOMAIN_ID`        | not set (default 0)                                        |
+| `ROS_LOCALHOST_ONLY`   | 0                                                          |
 
 Both boards also have `fastdds_profile_udp_only.xml` in the same folder.
 
 Most of Booster's own ROS programs on the Orin use another file, `/opt/booster/config/dds_configs/dual-board_configs/fastdds_profile.xml`. [UNKNOWN] Whether it differs from the profile of the login shells, and which profile the x86 programs use.
 
 - [INFERENCE] A laptop on Wi-Fi cannot subscribe to the topics directly, because the profile allows no Wi-Fi address.
-- A `foxglove_bridge` on the Orin is an off-board route that works. Foxglove on the laptop reads it over a WebSocket.
 
-> [!warning]
-> A `foxglove_bridge` 3.3.0 without settings lets every client publish to any topic, call services and set parameters, including commands that move COSMO. Restrict `topic_whitelist`, `client_topic_whitelist`, `service_whitelist`, `param_whitelist` and `capabilities`. [UNKNOWN] The defaults of version 3.6.0.
 
 ## Network ports
 
@@ -154,7 +147,8 @@ Addresses and cables: [[hardware-overview#Network interfaces on the hardware lev
 
 ## Booster agents
 
-An agent is a robot-side application. `booster_agent_manager` on the Orin runs the active one, by default `com.boosterobotics.default`. Starting an agent can make COSMO move.
+- Definition: An agent is a robot-side application. 
+- `booster_agent_manager` on the Orin runs the active one, by default `com.boosterobotics.default`. Starting an agent can make COSMO move.
 
 | Item | Value |
 |---|---|

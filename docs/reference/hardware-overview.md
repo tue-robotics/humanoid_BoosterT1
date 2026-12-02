@@ -9,66 +9,60 @@ COSMO is the humanoid service robot of Tech United @Home at Eindhoven University
 Robot number: TU-BT1-01
 
 <figure markdown="span">
-  ![COSMO standing on the lab football field](../assets/images/t1-tu-bt1-01.jpg){ width="360" }<figcaption>COSMO (TU-BT1-01)</figcaption>
+  ![COSMO standing on the lab football field](../assets/images/t1-tu-bt1-01.jpg){ width="360" }<figcaption></figcaption>
 </figure>
 
 ## Computers
 
 COSMO has two boards. Both run Ubuntu 22.04.5.
 
-| Item           | x86 motion board                                          | AGX Orin perception board                                      |
-| -------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
-| CPU            | Intel Core i7-1370PE, x86_64                              | Cortex-A78AE, aarch64                                          |
-| Cores          | 14 (20 logical CPUs)                                      | 8                                                              |
-| Max clock      | 4.80 GHz (performance cores), 3.90 GHz (efficiency cores) | 2.19 GHz (`lscpu` max, 2026-11-17)                             |
-| Indicated AI performance | none                                                      | 200 TOPS                                                       |
-| Network        | 2x gigabit Ethernet, Wi-Fi 6                              | 2x gigabit Ethernet, Wi-Fi 6                                   |
-| RAM            | 7.5 Gi                                                    | 29 Gi                                                          |
-| Root disk      | 468 G (`/dev/sda2`)                                       | 467 G (`/dev/nvme0n1p1`)                                       |
-| Kernel         | `6.5.2-rt8` (real-time)                                   | `5.15.148-rt-tegra`                                            |
-| L4T            | -                                                     | R36, revision 4.3                                              |
-| Model string   | -                                              | `Booster T1 AGX Orin V2.1`                                     |
-| CAN interfaces | none                                                      | `can0`, `can1` (built-in, `mttcan`); both DOWN, 0 bytes since boot |
+| Item                     | x86 motion board                                          | AGX Orin perception board                      |
+| ------------------------ | --------------------------------------------------------- | ---------------------------------------------- |
+| CPU                      | Intel Core i7-1370PE, x86_64                              | Cortex-A78AE, aarch64                          |
+| Cores                    | 14 (20 logical CPUs)                                      | 8                                              |
+| Max clock                | 4.80 GHz (performance cores), 3.70 GHz (efficiency cores) | 2.19 GHz (`lscpu` max, 2026-11-17)             |
+| Indicated AI performance | -                                                         | 200 TOPS                                       |
+| Network                  | 2x gigabit Ethernet, Wi-Fi 6                              | 2x gigabit Ethernet, Wi-Fi 6                   |
+| RAM                      | 7.5 Gi                                                    | 29 Gi                                          |
+| Root disk                | 468 G (`/dev/sda2`)                                       | 467 G (`/dev/nvme0n1p1`)                       |
+| Kernel                   | `6.5.2-rt8` (real-time)                                   | `5.15.148-rt-tegra`                            |
+| L4T                      | -                                                         | R36, revision 4.3                              |
+| Model string             | ADLINK `Express-RLP`                                      | `Booster T1 AGX Orin V2.1`                     |
+| CAN interfaces           | -                                                         | `can0`, `can1` (built-in, `mttcan`); both DOWN |
 
 ### Network interfaces on the hardware level
 
-| Board | Interface | State and role |
-|---|---|---|
-| x86 | `wlp3s0` | up, Wi-Fi, address `<x86-ip>` |
-| x86 | `enp1s0` | up, wired, `192.168.10.101/24` |
-| x86 | `enp2s0` | up, wired, `192.168.13.101/24`, to the five net2can motor boards (see [Motor bus](#motor-bus)) |
-| x86 | `enp4s0` | down |
-| Orin | `wlp1s0` | up, Wi-Fi, address `<orin-ip>` |
-| Orin | `eth0` | up, wired, `192.168.10.102/24` |
-| Orin | `can0`, `can1`, `l4tbr0`, `usb0`, `usb1` | down |
-
-The wired addresses match the vendor manual V1.6 (`192.168.10.101` motion board, `192.168.10.102` perception board).
+| Board | Interface                                | State and role                                                                                 |
+| ----- | ---------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| x86   | `wlp3s0`                                 | up, Wi-Fi, address `<x86-ip>`                                                                  |
+| x86   | `enp1s0`                                 | up, wired, `192.168.10.101/24`                                                                 |
+| x86   | `enp2s0`                                 | up, wired, `192.168.13.101/24`, to the five net2can motor boards (see [Motor bus](#motor-bus)) |
+| x86   | `enp4s0`                                 | down                                                                                           |
+| Orin  | `wlp1s0`                                 | up, Wi-Fi, address `<orin-ip>`                                                                 |
+| Orin  | `eth0`                                   | up, wired, `192.168.10.102/24`                                                                 |
+| Orin  | `can0`, `can1`, `l4tbr0`, `usb0`, `usb1` | down                                                                                           |
+|       |                                          |                                                                                                |
 
 ### Link between the boards
 
-The two boards are joined by one direct Ethernet cable: x86 `enp1s0` to Orin `eth0`, subnet `192.168.10.x`. Each board sees the other as its only neighbour on that port. Measured 2026-11-17, robot idle shortly after boot:
+The two boards are joined by one direct Ethernet cable: x86 `enp1s0` to Orin `eth0`, subnet `192.168.10.x`. Each board sees the other as its only neighbour on that port. 
 
-| Item | Value |
-|---|---|
-| Link speed | 1000 Mb/s (gigabit), full duplex, MTU 1500, on both ends |
-| Round-trip time (ping) | 0.5 ms average (0.15 to 0.63 ms) |
-| Traffic at rest, x86 to Orin | about 0.97 MB/s |
-| Traffic at rest, Orin to x86 | about 38 kB/s |
-| Traffic while walking with perception running | [TBD] MB/s x86 to Orin, [TBD] MB/s Orin to x86 |
-| Usable throughput (for example `iperf3`) | [TBD] Mb/s |
-| Open TCP connections | one, x86 `:48154` to Orin `:20000` |
-| Process on Orin port `20000` | [TBD] |
-| Multicast route on x86 `enp1s0` | `239.255.76.67` (the LCM library default); user [TBD] |
-| ROS 2 traffic | Fast DDS. Both boards' `/opt/booster/BoosterRos2/fastdds_profile.xml` allows UDP only on `127.0.0.1`, `192.168.10.101` and `192.168.10.102`, plus shared memory inside one board. So ROS 2 data between the boards crosses this cable, not Wi-Fi. |
-| DDS profile of Booster's own processes | Orin: files under `/opt/booster/config/dds_configs/dual-board_configs/`, `ROS_DOMAIN_ID=0`. x86: [TBD] (processes run as root, not readable) |
+| Item                                   | Value                                                                                                                                                                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Link speed                             | 1000 Mb/s, full duplex, MTU 1500 on both ends                                                                                                                                                                                                     |
+| Round-trip time (ping)                 | 0.5 ms average (0.15 to 0.63 ms)                                                                                                                                                                                                                  |
+| Traffic at rest, x86 to Orin           | about 0.97 MB/s                                                                                                                                                                                                                                   |
+| Traffic at rest, Orin to x86           | about 38 kB/s                                                                                                                                                                                                                                     |
+| Open TCP connections                   | one, x86 to Orin port `20000`; port `20000` on both boards belongs to Booster's `containerd`                                                                                                                                                      |
+| Multicast route on x86 `enp1s0`        | `239.255.76.67` (the LCM library default); no process uses it with the robot idle                                                                                                                                                                 |
+| ROS 2 traffic                          | Fast DDS. Both boards' `/opt/booster/BoosterRos2/fastdds_profile.xml` allows UDP only on `127.0.0.1`, `192.168.10.101` and `192.168.10.102`, plus shared memory inside one board. So ROS 2 data between the boards crosses this cable, not Wi-Fi. |
+| DDS profile of Booster's own processes | Both boards: files under `/opt/booster/config/dds_configs/dual-board_configs/` (x86: `fastdds_profile_udp_only.xml`), ROS domain 0                                                                                                                |
 
-`[TBD]` marks a value that has not been measured yet.
-
-The gigabit speed is the line rate, about 125 MB/s at most. For scale: the raw head colour image at 30 Hz is about 83 MB/s and the raw depth image about 55 MB/s, so both raw streams together would not fit on this link. This is a calculation from the image sizes, not a measurement.
+** The gigabit speed is the line rate, about 125 MB/s at most. For scale: the raw head colour image at 30 Hz is about 83 MB/s and the raw depth image about 55 MB/s, so both raw streams together would not fit on this link. This is a calculation from the image sizes, not a measurement.[??]
 
 ```mermaid
 flowchart LR
-  lap["Laptop<br/>SSH, Foxglove"]
+  lap["Laptop"]
   wifi(("Lab Wi-Fi"))
 
   subgraph x86["x86 motion board"]
@@ -89,7 +83,7 @@ flowchart LR
   n2c["5 net2can boards<br/>192.168.13.200-204"]
   mot["Joint motors<br/>(CAN)"]
 
-  x_e1 <-- "1 Gb/s cable, ROS 2 (Fast DDS),<br/>about 1 MB/s at rest" --> o_e
+  x_e1 <-- "Ethernet" --> o_e
   x_e2 <-- "about 1.1 MB/s in, 0.7 MB/s out" --> n2c
   n2c -.-> mot
   x_wl --- wifi
@@ -100,7 +94,6 @@ flowchart LR
   class n2c,mot,o_can inferred;
 ```
 
-Solid line: observed. Dashed box or line: inferred, not observed directly (the net2can role comes from the packet counts and the config file; see [Other discoveries](#other-discoveries)). What the four FT4232H serial ports connect to is not known.
 
 ### USB devices
 
@@ -121,46 +114,47 @@ The FT4232H gives four serial ports, `/dev/ttyUSB0` to `/dev/ttyUSB3` (driver `f
 
 ## Robot specifications
 
-| Item                    | Value                                                                                                                                                              |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Height, weight          | 118 cm, 30 kg                                                                                                                                                      |
-| Degrees of freedom      | 23 (without grippers)                            |
-| Battery                 | 10.5 Ah, up to 2 h of walking                                                                                                                                      |
-| Head                    | depth camera, microphone array, speaker, yaw and pitch joints                                                                                                      |
-| Safety settings                  | automatic damping in uncontrolled states, Physical emergency stop on the back of the robot                                                                                                          |
+| Item               | Value                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------ |
+| Height, weight     | 118 cm, 30 kg                                                                              |
+| Degrees of freedom | 31 (with grippers)                                                                         |
+| Battery            | 10.5 Ah (about 2 h of walking)                                                             |
+| Head               | depth camera, microphone array, speaker, yaw and pitch joints                              |
+| Safety settings    | automatic damping in uncontrolled states, physical emergency stop on the back of the robot |
 
 
 ## Sensors
 
 ### Head RGB-D camera
 
-| Item | Value |
-|---|---|
-| Model | Intel RealSense D455, USB ID `8086:0b5c`, on the Orin |
-| Colour image | 1280x720, `rgb8`, 2,764,800 B per frame, 30 Hz |
-| Depth image | 1280x720, `16UC1`, 1,843,200 B per frame, 30 Hz |
-| Depth alignment | Aligned to the colour image. The driver runs with `align_depth.enable:=true`, so pixel (u, v) in colour and depth is the same point (software 1.6.2.2). |
-| Frame id | `head_color_optical_frame` |
-| Intrinsics, colour and depth | fx 641.872, fy 640.972, cx 649.481, cy 360.347; distortion model `plumb_bob`, d = [-0.05405, 0.06291, -0.00066, 0.00092, -0.01983] |
-| Driver format settings | depth Z16, colour RGB8 [UNVERIFIED] |
-| Streams disabled in the driver | camera IMU (accel, gyro), infrared (software 1.6.2.2) |
-| Unaligned depth, compressed (`.../depth/image_rect_raw/compressedDepth`) | 33.2 Hz, 145,936 B average payload (1.8.0.9) |
-| `camera_info` publication | 30 Hz; 384 B per message (software 1.6.2.2) |
-| QoS of the colour and depth image topics | RELIABLE, TRANSIENT_LOCAL |
-
-Topic names and rates: see [[ros-interfaces]].
+| Item                                                                     | Value                                                                                                                              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Model                                                                    | Intel RealSense D455, USB ID `8086:0b5c` ( connected to the Jetson)                                                                |
+| Colour image                                                             | 1280x720, `rgb8`, 2,764,800 B per frame, 30 Hz                                                                                     |
+| Depth image                                                              | 1280x720, `16UC1`, 1,843,200 B per frame, 30 Hz                                                                                    |
+| Depth alignment                                                          | Aligned to the colour image, so pixel (u, v) in colour and depth is the same point.                                                |
+| Frame id                                                                 | `head_color_optical_frame`                                                                                                         |
+| Intrinsics, colour and depth                                             | fx 641.872, fy 640.972, cx 649.481, cy 360.347; distortion model `plumb_bob`, d = [-0.05405, 0.06291, -0.00066, 0.00092, -0.01983] |
+| Driver format settings                                                   | depth Z16, colour RGB8                                                                                                             |
+| Streams disabled in the driver                                           | camera IMU (accel, gyro), infrared                                                                                                 |
+| Unaligned depth, compressed (`.../depth/image_rect_raw/compressedDepth`) | 848x480 (the depth sensor's own resolution), 33.2 Hz, 145,936 B average payload                                                    |
+| `camera_info` publication                                                | 30 Hz; 384 B per message                                                                                                           |
+| QoS of the colour and depth image topics                                 | RELIABLE, TRANSIENT_LOCAL                                                                                                          |
+For topic names: see [[ros-interfaces]].
 
 ### IMU
 
-- The topic `/imu/data` (`sensor_msgs/msg/Imu`) publishes at 500 Hz in the frame `trunk`. At rest `linear_acceleration.z` is 9.79.
+- The topic `/imu/data` (`sensor_msgs/msg/Imu`) publishes at 500 Hz in the frame `trunk`. 
+- At rest `linear_acceleration.z` is 9.79.
 
 ### Audio
 
-- The Orin has a C-Media USB audio device (see table above); it is playback only. The iFlytek `XFM-DP-V0.0.18` USB audio device (Rockchip ID in the table above) is capture only.
+- The Orin has a C-Media USB audio device (see table above); it is playback only. 
+- The iFlytek `XFM-DP-V0.0.18` USB audio device (Rockchip ID in the table above) is capture only.
 
 ## Actuators and joints
 
-`/joint_states` reports 23 joints on 1.8.0.9, in this order.
+`/joint_states` reports 23 joints on version 1.8.0.9, in this order.
 
 | # | ROS joint name |
 |---|---|
@@ -191,55 +185,44 @@ Topic names and rates: see [[ros-interfaces]].
 Groups: head 2, each arm 4, waist 1, each leg 6. The head yaw joint is spelled `aahead_yaw_joint`, with the double `a`.
 
 ### Joint limits
+Limits are in degrees, as set in the robot's `/opt/booster/configs/robot_config.yaml`. The index starts at 0; the `/joint_states` number in the last column starts at 1.
 
-> [!warning] Review needed
-> This section has not been reviewed by the team yet.
-
-Limits are in degrees. The index starts at 0; the `/joint_states` number in the last column starts at 1. "Configured" is the position limit in the robot's `/opt/booster/configs/robot_config.yaml`. "Vendor manual" is the limit in the vendor manual V1.1, which has fewer digits. Where the two differ by a degree or more, the vendor value is in bold and is the narrower one.
-
-> [!warning]
-> Stay inside the narrower of the two ranges. [UNVERIFIED] The robot may not stop a joint at these limits: in the robot's safety settings the position limit check is switched off.
-
-| Index | Joint name | Configured | Vendor manual | ROS joint (`/joint_states` #) |
-|---|---|---|---|---|
-| 0 | Head Yaw | -58 to 58 | -58 to 58 | `aahead_yaw_joint` (1) |
-| 1 | Head Pitch | -18 to 47 | -18 to 47 | `aahead_pitch_joint` (2) |
-| 2 | Left Shoulder Pitch | -188 to 68 | -188 to 68 | `left_shoulder_pitch_joint` (3) |
-| 3 | Left Shoulder Roll | -114.6 to 88 | **-94 to 88** | `left_shoulder_roll_joint` (4) |
-| 4 | Left Shoulder Yaw | -128 to 128 | -128 to 128 | `left_elbow_pitch_joint` (5) |
-| 5 | Left Elbow | -120 to 2 | -120 to 2 | `left_elbow_yaw_joint` (6) |
-| 6 | Right Shoulder Pitch | -188 to 68 | -188 to 68 | `right_shoulder_pitch_joint` (7) |
-| 7 | Right Shoulder Roll | -88 to 114.6 | **-88 to 94** | `right_shoulder_roll_joint` (8) |
-| 8 | Right Shoulder Yaw | -128 to 128 | -128 to 128 | `right_elbow_pitch_joint` (9) |
-| 9 | Right Elbow | -2 to 120 | -2 to 120 | `right_elbow_yaw_joint` (10) |
-| 10 | Waist Yaw | -58 to 58 | -58 to 58 | `waist_yaw_joint` (11) |
-| 11 | Left Hip Pitch | -118 to 118 | -118 to 118 | `left_hip_pitch_joint` (12) |
-| 12 | Left Hip Roll | -32.5 to 88 | **-21 to 88** | `left_hip_roll_joint` (13) |
-| 13 | Left Hip Yaw | -58 to 58 | -58 to 58 | `left_hip_yaw_joint` (14) |
-| 14 | Left Knee | -11.5 to 123 | **0 to 123** | `left_knee_pitch_joint` (15) |
-| 15 | Left Ankle Up | -23.2 to 49.1 | -23 to 49 | `left_ankle_pitch_joint` (16) |
-| 16 | Left Ankle Down | -24.5 to 45.1 | -24 to 45 | `left_ankle_roll_joint` (17) |
-| 17 | Right Hip Pitch | -118 to 118 | -118 to 118 | `right_hip_pitch_joint` (18) |
-| 18 | Right Hip Roll | -88 to 32.5 | **-88 to 21** | `right_hip_roll_joint` (19) |
-| 19 | Right Hip Yaw | -58 to 58 | -58 to 58 | `right_hip_yaw_joint` (20) |
-| 20 | Right Knee | -11.5 to 123 | **0 to 123** | `right_knee_pitch_joint` (21) |
-| 21 | Right Ankle Up | -23.2 to 49.1 | -23 to 49 | `right_ankle_pitch_joint` (22) |
-| 22 | Right Ankle Down | -24.5 to 45.1 | -24 to 45 | `right_ankle_roll_joint` (23) |
-
-The ROS joint is the `motor_name` that the configuration gives to the same index. [UNKNOWN] Whether the ankle limits (15, 16, 21, 22) apply to the ankle pitch and roll of `/joint_states`: the vendor calls these joints Ankle Up and Ankle Down, the two motors that drive the ankle together.
-
+| Index | Joint name           | Limit         | ROS joint (`/joint_states` #)    |
+| ----- | -------------------- | ------------- | -------------------------------- |
+| 0     | Head Yaw             | -58 to 58     | `aahead_yaw_joint` (1)           |
+| 1     | Head Pitch           | -18 to 47     | `aahead_pitch_joint` (2)         |
+| 2     | Left Shoulder Pitch  | -188 to 68    | `left_shoulder_pitch_joint` (3)  |
+| 3     | Left Shoulder Roll   | -114.6 to 88  | `left_shoulder_roll_joint` (4)   |
+| 4     | Left Shoulder Yaw    | -128 to 128   | `left_elbow_pitch_joint` (5)     |
+| 5     | Left Elbow           | -120 to 2     | `left_elbow_yaw_joint` (6)       |
+| 6     | Right Shoulder Pitch | -188 to 68    | `right_shoulder_pitch_joint` (7) |
+| 7     | Right Shoulder Roll  | -88 to 114.6  | `right_shoulder_roll_joint` (8)  |
+| 8     | Right Shoulder Yaw   | -128 to 128   | `right_elbow_pitch_joint` (9)    |
+| 9     | Right Elbow          | -2 to 120     | `right_elbow_yaw_joint` (10)     |
+| 10    | Waist Yaw            | -58 to 58     | `waist_yaw_joint` (11)           |
+| 11    | Left Hip Pitch       | -118 to 118   | `left_hip_pitch_joint` (12)      |
+| 12    | Left Hip Roll        | -32.5 to 88   | `left_hip_roll_joint` (13)       |
+| 13    | Left Hip Yaw         | -58 to 58     | `left_hip_yaw_joint` (14)        |
+| 14    | Left Knee            | -11.5 to 123  | `left_knee_pitch_joint` (15)     |
+| 15    | Left Ankle Up        | -23.2 to 49.1 | `left_ankle_pitch_joint` (16)    |
+| 16    | Left Ankle Down      | -24.5 to 45.1 | `left_ankle_roll_joint` (17)     |
+| 17    | Right Hip Pitch      | -118 to 118   | `right_hip_pitch_joint` (18)     |
+| 18    | Right Hip Roll       | -88 to 32.5   | `right_hip_roll_joint` (19)      |
+| 19    | Right Hip Yaw        | -58 to 58     | `right_hip_yaw_joint` (20)       |
+| 20    | Right Knee           | -11.5 to 123  | `right_knee_pitch_joint` (21)    |
+| 21    | Right Ankle Up       | -23.2 to 49.1 | `right_ankle_pitch_joint` (22)   |
+| 22    | Right Ankle Down     | -24.5 to 45.1 | `right_ankle_roll_joint` (23)    |
+The ROS joint is the `motor_name` that the configuration gives to the same index.
 ![COSMO with every joint labelled by index 0 to 22](../assets/images/t1-joint-layout.png)
 
-*Joint layout, front view, with the joint indices. The drawing labels joint 7 "Right Shoulder Pitch"; it is the right shoulder roll.*
-
+*Joint layout*
 
 ![COSMO in zero pose with the joint axes drawn in colour](../assets/images/t1-zero-pose-axes.png)
 
-*3D view with the joint axes at the zero position: X red, Y green, Z blue.*
 
 ![Front view of COSMO in zero pose with joint axes and a height scale](../assets/images/t1-zero-pose-front.png)
 
-*Front view in the zero pose, with joint axes and a height scale in metres on the left.*
+*3D view*
 
 
 ### Motor state
@@ -252,9 +235,8 @@ The message `booster_interface/msg/LowState` carries two motor arrays, `motor_st
 | `reserve[0]` | Error flag (from the message definition) |
 | `reserve[1]` | Communication frequency (from the message definition) |
 
-Rates on 1.8.0.9: `/joint_states` 500 Hz (1228 B per message), `/low_state` 500 Hz (1704 B).
-
-`LowState` is `imu_state` (`rpy`, `gyro`, `acc`) plus the two motor arrays. Each `MotorState` has `mode`, `q`, `dq`, `ddq`, `tau_est`, `temperature`, `lost` and `reserve[2]`.
+- Rates: `/joint_states` 500 Hz (1228 B per message), `/low_state` 500 Hz (1704 B).
+- `LowState` is `imu_state` (`rpy`, `gyro`, `acc`) plus the two motor arrays. Each `MotorState` has `mode`, `q`, `dq`, `ddq`, `tau_est`, `temperature`, `lost` and `reserve[2]`.
 
 
 ### Motor bus
@@ -299,7 +281,5 @@ The robot carries an official URDF at `/opt/booster/Gait/configs/T1/robot.urdf` 
 | Field `average_voltage` | `float32`                                                                                         |
 | Battery daemon          | `battery_daemon` runs on the Orin, started by Booster's `containerd`                              |
 
-On mains power, the robot publishes no message on `/battery_state`.
+On team-cutomised power, the robot publishes no message on `/battery_state`.
 The robot has a team-customised power system, and a battery comes with the test power setup.
-
-[UNKNOWN] The scale of `soc` (0-1 or 0-100), and the message content while on battery.

@@ -73,7 +73,7 @@ A program can control COSMO at three levels. The higher the level, the more Boos
 |---|---|---|
 | Agent | A packaged application on the Orin, run by `booster_agent_manager` | [[software_overview#Booster agents]] |
 | RPC | One request, such as "change mode" or "move the head" | [[rpc_api]] |
-| Joints | Motor commands on `/joint_ctrl` (`LowCmd`) | [[ros-interfaces#LowCmd and MotorCmd]] |
+| Joints | Motor commands on `/joint_ctrl` (`LowCmd`) | [[ros-interfaces#Message types]] |
 
 [UNVERIFIED] Joint commands work only in Custom mode; our program then has to keep the balance itself. [UNKNOWN] How agents pass their commands on to the motion programs.
 
